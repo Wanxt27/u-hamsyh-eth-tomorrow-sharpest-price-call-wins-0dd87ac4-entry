@@ -64,3 +64,8 @@ writeFileSync(target, entry, "utf8");
 // --- verify: read back and check byte-identical ---
 const back = readFileSync(target, "utf8");
 if (back !== entry) throw new Error("entry.txt does not match TEXT");
+console.log(
+  `wrote ${target}: ${entry.length} chars, ` +
+    `${Buffer.byteLength(entry, "utf8")} bytes, ${countSentences(entry)} sentence, ` +
+    `target $${TARGET.toLocaleString("en-US")}, invalid below $${INVALIDATION.toLocaleString("en-US")}`,
+);
