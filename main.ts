@@ -6,6 +6,11 @@ import { join } from "node:path";
 const TEXT =
   "ETH pushes above $1,475 on 9 December as spot ETF inflows return after the weekend lull; invalid if ETH closes the day below $1,418.";
 
+// --- levels: anchored to the fresh ETH price at build time ($1,432, 07:30 WIB) ---
+const FRESH_PRICE = 1432;
+const TARGET = 1475; // ~3% above fresh
+const INVALIDATION = 1418; // ~1% below fresh
+
 // --- validate: gate rules for entry.txt ---
 function countSentences(text: string): number {
   return text.split(/[.!?]+/).filter((s) => s.trim().length > 0).length;
@@ -31,11 +36,15 @@ function validate(text: string): void {
       throw new Error(`entry must not hedge: found ${hedge}`);
     }
   }
-  if (!text.includes("invalid if ETH closes the day below $1,418")) {
+  if (!text.includes(`invalid if ETH closes the day below $${INVALIDATION.toLocaleString("en-US")}`)) {
     throw new Error("entry must state the exact invalidation price");
   }
-  if (!text.includes("ETH pushes above $1,475")) {
+  if (!text.includes(`ETH pushes above $${TARGET.toLocaleString("en-US")}`)) {
     throw new Error("entry must state the direction and target");
+  }
+  // Levels must be consistent: target above the fresh price, invalidation below it.
+  if (!(TARGET > FRESH_PRICE && INVALIDATION < FRESH_PRICE && TARGET > INVALIDATION)) {
+    throw new Error("target/invalidation levels are inconsistent with the fresh price");
   }
 }
 
